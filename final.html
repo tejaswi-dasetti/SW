@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hostel Leave Management</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(120deg, #fdfbfb 0%, #ebedee 100%);
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 700px;
+      margin: 50px auto;
+      padding: 30px;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      transition: 0.3s ease;
+    }
+    h2, h3 {
+      text-align: center;
+      color: #2c3e50;
+      margin-bottom: 20px;
+    }
+    input, select, textarea, button {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+      box-sizing: border-box;
+    }
+    button {
+      background-color: #3f51b5;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      background-color: #303f9f;
+    }
+    .selection-container {
+      text-align: center;
+      margin-top: 50px;
+    }
+    .info-box {
+      background: #e8f5e9;
+      padding: 20px;
+      border-radius: 8px;
+      border: 1px solid #c8e6c9;
+      margin-bottom: 20px;
+    }
+    .warden-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .request-card {
+      background: #f9f9f9;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 10px 0;
+    }
+    .request-details {
+      margin-bottom: 15px;
+    }
+    .request-details label {
+      font-weight: bold;
+      color: #2c3e50;
+    }
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+    }
+    .approve-btn {
+      background-color: #4caf50;
+    }
+    .reject-btn {
+      background-color: #f44336;
+    }
+    .print-btn {
+      background-color: #2196f3;
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      .printable, .printable * {
+        visibility: visible;
+      }
+      .printable {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 40px;
+        font-size: 16px;
+      }
+    }
+    .status-label {
+      font-weight: bold;
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+    .approved { color: green; background-color: #e8f5e9; }
+    .rejected { color: red; background-color: #ffebee; }
+    .pending { color: #555; background-color: #f1f1f1; }
+    .back-btn {
+      background-color: #607d8b;
+      margin-bottom: 20px;
+    }
+    .success-message {
+      background-color: #4caf50;
+      color: white;
+      padding: 15px;
+      border-radius: 8px;
+      text-align: center;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Role Selection -->
+<div id="roleSelection" class="container selection-container">
+  <h2>Select Login Role</h2>
+  <button onclick="selectRole('student')">Student Login</button>
+  <button onclick="selectRole('warden')">Warden Login</button>
+</div>
+
+<!-- Student Login -->
+<div id="studentLogin" class="container" style="display:none;">
+  <h2>Student Login</h2>
+  <button class="back-btn" onclick="goBack('roleSelection')">← Back</button>
+  <input id="loginName" placeholder="Enter Name" required>
+  <input id="loginRoll" placeholder="Enter Roll Number" required>
+  <button onclick="checkStudent()">Login</button>
+</div>
+
+<!-- Student Registration -->
+<div id="studentRegistration" class="container" style="display:none;">
+  <h2>Student Registration</h2>
+  <div class="info-box">
+    <p>Student not found. Please register first to continue.</p>
+  </div>
+  <input id="regName" placeholder="Name" required>
+  <input id="regRoll" placeholder="Roll Number" required>
+  <input id="regRoom" placeholder="Room Number" required>
+  <input id="regMobile" placeholder="Student Mobile Number" required>
+  <input id="parent1" placeholder="Parent Name" required>
+  <input id="parentMobile1" placeholder="Parent Mobile Number" required>
+  <input id="parent2" placeholder="Another Parent/Guardian Name" required>
+  <input id="parentMobile2" placeholder="Guardian Mobile Number" required>
+  <button onclick="registerStudent()">Register</button>
+  <button class="back-btn" onclick="goBack('studentLogin')">← Back to Login</button>
+</div>
+
+<!-- Student Leave Request -->
+<div id="studentPortal" class="container" style="display:none;">
+  <h2>Leave Request Form</h2>
+  <button class="back-btn" onclick="logout()">← Logout</button>
+  
+  <label>Student Name:</label>
+  <input id="leaveName" placeholder="Student Name" readonly>
+
+  <label>Roll Number:</label>
+  <input id="leaveRoll" placeholder="Roll Number" readonly>
+
+  <label>Room Number:</label>
+  <input id="room" placeholder="Room Number" readonly>
+
+  <label>Student Mobile Number:</label>
+  <input id="studentMobile" placeholder="Student Mobile Number" readonly>
+
+  <label>Parent Name:</label>
+  <input id="parentName1" placeholder="Parent Name" readonly>
+
+  <label>Parent Mobile Number:</label>
+  <input id="parentMobile1Display" placeholder="Parent Mobile Number" readonly>
+
+  <label>Another Parent/Guardian Name:</label>
+  <input id="parentName2" placeholder="Guardian Name" readonly>
+
+  <label>Guardian Mobile Number:</label>
+  <input id="parentMobile2Display" placeholder="Guardian Mobile Number" readonly>
+
+  <label>Out Date and Time:</label>
+  <input id="outTime" type="datetime-local" required>
+
+  <label>In Date and Time:</label>
+  <input id="inTime" type="datetime-local" required>
+
+  <label>Travel Mode:</label>
+  <select id="travelMode" required>
+    <option value="">Select Travel Mode</option>
+    <option value="Self">Going by Self</option>
+    <option value="With Parents">With Parents</option>
+  </select>
+
+  <label>Reason for Leave:</label>
+  <textarea id="reason" placeholder="Enter reason for leave" required></textarea>
+
+  <label>Signature: Faculty/Warden</label>
+  <textarea placeholder="Will be signed by warden upon approval" disabled></textarea>
+
+  <label>Signature: Parent/Student</label>
+  <textarea placeholder="Will be signed manually after printing" disabled></textarea>
+
+  <button onclick="submitRequest()">Submit Leave Request</button>
+</div>
+
+<!-- Warden Login -->
+<div class="container" id="warden-login" style="display: none;">
+  <h2>Warden Login</h2>
+  <button class="back-btn" onclick="goBack('roleSelection')">← Back</button>
+  <input type="text" id="wardenName" placeholder="Enter Name" required>
+  <input type="text" id="wardenId" placeholder="Enter ID" required>
+  <input type="password" id="wardenPasskey" placeholder="Enter Passkey" required>
+  <button onclick="loginWarden()">Login</button>
+</div>
+
+<!-- Warden Portal -->
+<div id="wardenPortal" class="container" style="display:none;">
+  <h2>Warden Portal</h2>
+  <button class="back-btn" onclick="logout()">← Logout</button>
+  <div id="requestsContainer">
+    <p>Loading requests...</p>
+  </div>
+</div>
+
+<!-- Print Area -->
+<div id="print-area" class="printable" style="display:none;"></div>
+
+<script>
+  const wardens = [
+    { name: "Warden1", id: "W101", passkey: "warden123" },
+    { name: "Warden2", id: "W102", passkey: "hostel456" },
+    { name: "ChiefWarden", id: "CW01", passkey: "admin999" }
+  ];
+
+  let currentStudent = null;
+  let currentWarden = null;
+
+  function selectRole(role) {
+    hideAllSections();
+    if (role === 'student') {
+      document.getElementById("studentLogin").style.display = "block";
+    } else {
+      document.getElementById("warden-login").style.display = "block";
+    }
+  }
+
+  function hideAllSections() {
+    const sections = ['roleSelection', 'studentLogin', 'studentRegistration', 'studentPortal', 'warden-login', 'wardenPortal'];
+    sections.forEach(section => {
+      document.getElementById(section).style.display = "none";
+    });
+  }
+
+  function goBack(sectionId) {
+    // Clear forms when going back to avoid confusion
+    if (sectionId === 'studentLogin') {
+      document.getElementById("loginName").value = "";
+      document.getElementById("loginRoll").value = "";
+    } else if (sectionId === 'roleSelection') {
+      clearForms();
+    }
+    
+    hideAllSections();
+    document.getElementById(sectionId).style.display = "block";
+  }
+
+  function logout() {
+    currentStudent = null;
+    currentWarden = null;
+    hideAllSections();
+    document.getElementById("roleSelection").style.display = "block";
+  }
+
+  function checkStudent() {
+    const name = document.getElementById("loginName").value.trim();
+    const roll = document.getElementById("loginRoll").value.trim();
+    
+    if (!name || !roll) {
+      alert("Please enter both name and roll number.");
+      return;
+    }
+
+    const students = JSON.parse(localStorage.getItem("registered_students")) || [];
+    console.log("All registered students:", students); // Debug log
+    
+    const match = students.find(s => 
+      s.name.toLowerCase() === name.toLowerCase() && 
+      s.roll.toLowerCase() === roll.toLowerCase()
+    );
+    
+    console.log("Looking for:", { name, roll }); // Debug log
+    console.log("Found match:", match); // Debug log
+    
+    if (match) {
+      currentStudent = match;
+      console.log("Current student set to:", currentStudent); // Debug log
+      hideAllSections();
+      document.getElementById("studentPortal").style.display = "block";
+      autoFillLeaveForm();
+    } else {
+      // Pre-fill registration form with login data
+      document.getElementById("regName").value = name;
+      document.getElementById("regRoll").value = roll;
+      hideAllSections();
+      document.getElementById("studentRegistration").style.display = "block";
+    }
+  }
+
+  function registerStudent() {
+    const formData = {
+      name: document.getElementById("regName").value.trim(),
+      roll: document.getElementById("regRoll").value.trim(),
+      room: document.getElementById("regRoom").value.trim(),
+      mobile: document.getElementById("regMobile").value.trim(),
+      parent1: document.getElementById("parent1").value.trim(),
+      parentMobile1: document.getElementById("parentMobile1").value.trim(),
+      parent2: document.getElementById("parent2").value.trim(),
+      parentMobile2: document.getElementById("parentMobile2").value.trim()
+    };
+
+    // Validate all fields
+    for (let key in formData) {
+      if (!formData[key]) {
+        alert(`Please fill the ${key} field.`);
+        return;
+      }
+    }
+
+    const students = JSON.parse(localStorage.getItem("registered_students")) || [];
+    
+    // Check if student already exists
+    const existing = students.find(s => s.roll.toLowerCase() === formData.roll.toLowerCase());
+    if (existing) {
+      alert("Student with this roll number already exists.");
+      return;
+    }
+
+    students.push(formData);
+    localStorage.setItem("registered_students", JSON.stringify(students));
+    
+    console.log("Student registered:", formData); // Debug log
+    console.log("All students after registration:", students); // Debug log
+    
+    alert("Registration successful! Please login again with your credentials.");
+    
+    // Pre-fill login form with registered data for convenience
+    document.getElementById("loginName").value = formData.name;
+    document.getElementById("loginRoll").value = formData.roll;
+    
+    // Clear registration form
+    document.getElementById("studentRegistration").querySelectorAll("input").forEach(input => input.value = "");
+    
+    // Redirect to login
+    hideAllSections();
+    document.getElementById("studentLogin").style.display = "block";
+  }
+
+  function autoFillLeaveForm() {
+    if (currentStudent) {
+      // Auto-fill all the form fields from registration data
+      document.getElementById("leaveName").value = currentStudent.name;
+      document.getElementById("leaveRoll").value = currentStudent.roll;
+      document.getElementById("room").value = currentStudent.room;
+      document.getElementById("studentMobile").value = currentStudent.mobile;
+      document.getElementById("parentName1").value = currentStudent.parent1;
+      document.getElementById("parentMobile1Display").value = currentStudent.parentMobile1;
+      document.getElementById("parentName2").value = currentStudent.parent2;
+      document.getElementById("parentMobile2Display").value = currentStudent.parentMobile2;
+      
+      console.log("Auto-filled form with:", currentStudent); // Debug log
+    }
+  }
+
+  function submitRequest() {
+    if (!currentStudent) {
+      alert("Error: Student data not found. Please login again.");
+      return;
+    }
+
+    const outTime = document.getElementById("outTime").value;
+    const inTime = document.getElementById("inTime").value;
+    const travelMode = document.getElementById("travelMode").value;
+    const reason = document.getElementById("reason").value.trim();
+
+    if (!outTime || !inTime || !travelMode || !reason) {
+      alert("Please fill all required fields.");
+      return;
+    }
+
+    const outDate = new Date(outTime);
+    const inDate = new Date(inTime);
+    
+    if (inDate <= outDate) {
+      alert("In date must be after out date.");
+      return;
+    }
+
+    const requests = JSON.parse(localStorage.getItem("leave_requests")) || [];
+    const newRequest = {
+      id: Date.now(),
+      studentName: currentStudent.name,
+      rollNumber: currentStudent.roll,
+      room: currentStudent.room,
+      studentMobile: currentStudent.mobile,
+      parentName1: currentStudent.parent1,
+      parentMobile1: currentStudent.parentMobile1,
+      parentName2: currentStudent.parent2,
+      parentMobile2: currentStudent.parentMobile2,
+      outTime: outTime,
+      inTime: inTime,
+      travelMode: travelMode,
+      reason: reason,
+      status: "pending",
+      submittedAt: new Date().toISOString(),
+      approvedBy: null,
+      approvedAt: null
+    };
+
+    requests.push(newRequest);
+    localStorage.setItem("leave_requests", JSON.stringify(requests));
+
+    console.log("Request submitted:", newRequest); // Debug log
+    console.log("All requests:", requests); // Debug log
+
+    alert("Leave request submitted successfully!");
+    
+    // Clear only the student-input fields
+    document.getElementById("outTime").value = "";
+    document.getElementById("inTime").value = "";
+    document.getElementById("travelMode").value = "";
+    document.getElementById("reason").value = "";
+  }
+
+  function loginWarden() {
+    const name = document.getElementById("wardenName").value.trim();
+    const id = document.getElementById("wardenId").value.trim();
+    const passkey = document.getElementById("wardenPasskey").value.trim();
+
+    if (!name || !id || !passkey) {
+      alert("Please fill all fields.");
+      return;
+    }
+
+    const warden = wardens.find(w => w.name === name && w.id === id && w.passkey === passkey);
+    
+    if (warden) {
+      currentWarden = warden;
+      hideAllSections();
+      document.getElementById("wardenPortal").style.display = "block";
+      loadRequests();
+    } else {
+      alert("Invalid credentials. Please try again.");
+    }
+  }
+
+  function loadRequests() {
+    const requests = JSON.parse(localStorage.getItem("leave_requests")) || [];
+    const container = document.getElementById("requestsContainer");
+    
+    if (requests.length === 0) {
+      container.innerHTML = "<p>No leave requests found.</p>";
+      return;
+    }
+
+    container.innerHTML = "";
+    
+    requests.forEach(request => {
+      const requestCard = document.createElement("div");
+      requestCard.className = "request-card";
+      
+      const statusClass = request.status === "approved" ? "approved" : 
+                         request.status === "rejected" ? "rejected" : "pending";
+      
+      requestCard.innerHTML = `
+        <div class="request-details">
+          <p><label>Student Name:</label> ${request.studentName}</p>
+          <p><label>Roll Number:</label> ${request.rollNumber}</p>
+          <p><label>Room:</label> ${request.room}</p>
+          <p><label>Out Date:</label> ${new Date(request.outTime).toLocaleString()}</p>
+          <p><label>In Date:</label> ${new Date(request.inTime).toLocaleString()}</p>
+          <p><label>Travel Mode:</label> ${request.travelMode}</p>
+          <p><label>Reason:</label> ${request.reason}</p>
+          <p><label>Status:</label> <span class="status-label ${statusClass}">${request.status.toUpperCase()}</span></p>
+          ${request.approvedBy ? `<p><label>Approved by:</label> ${request.approvedBy}</p>` : ''}
+        </div>
+        <div class="action-buttons">
+          ${request.status === "pending" ? `
+            <button class="approve-btn" onclick="approveRequest(${request.id})">Approve</button>
+            <button class="reject-btn" onclick="rejectRequest(${request.id})">Reject</button>
+          ` : ''}
+          ${request.status === "approved" ? `
+            <button class="print-btn" onclick="printRequest(${request.id})">Print</button>
+          ` : ''}
+        </div>
+      `;
+      
+      container.appendChild(requestCard);
+    });
+  }
+
+  function approveRequest(requestId) {
+    const requests = JSON.parse(localStorage.getItem("leave_requests")) || [];
+    const requestIndex = requests.findIndex(r => r.id === requestId);
+    
+    if (requestIndex !== -1) {
+      requests[requestIndex].status = "approved";
+      requests[requestIndex].approvedBy = currentWarden.name;
+      requests[requestIndex].approvedAt = new Date().toISOString();
+      
+      localStorage.setItem("leave_requests", JSON.stringify(requests));
+      loadRequests();
+      alert("Request approved successfully!");
+    }
+  }
+
+  function rejectRequest(requestId) {
+    const requests = JSON.parse(localStorage.getItem("leave_requests")) || [];
+    const requestIndex = requests.findIndex(r => r.id === requestId);
+    
+    if (requestIndex !== -1) {
+      requests[requestIndex].status = "rejected";
+      requests[requestIndex].approvedBy = currentWarden.name;
+      requests[requestIndex].approvedAt = new Date().toISOString();
+      
+      localStorage.setItem("leave_requests", JSON.stringify(requests));
+      loadRequests();
+      alert("Request rejected.");
+    }
+  }
+
+  function printRequest(requestId) {
+    const requests = JSON.parse(localStorage.getItem("leave_requests")) || [];
+    const request = requests.find(r => r.id === requestId);
+    
+    if (!request) return;
+
+    const printArea = document.getElementById("print-area");
+    printArea.innerHTML = `
+      <div style="text-align: center; margin-bottom: 40px; border-bottom: 2px solid #000; padding-bottom: 20px;">
+        <h1 style="margin: 0; font-size: 24px; letter-spacing: 2px;">HOSTEL LEAVE REQUEST</h1>
+        <p style="margin: 10px 0 0 0; font-size: 16px; font-weight: bold; color: #2c3e50;">STATUS: APPROVED</p>
+      </div>
+      
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px;">
+        <div>
+          <p style="margin: 8px 0;"><strong>Name:</strong> ${request.studentName}</p>
+          <p style="margin: 8px 0;"><strong>Roll Number:</strong> ${request.rollNumber}</p>
+          <p style="margin: 8px 0;"><strong>Room Number:</strong> ${request.room}</p>
+          <p style="margin: 8px 0;"><strong>Student Mobile:</strong> ${request.studentMobile}</p>
+        </div>
+        <div>
+          <p style="margin: 8px 0;"><strong>Parent Name:</strong> ${request.parentName1}</p>
+          <p style="margin: 8px 0;"><strong>Parent Mobile:</strong> ${request.parentMobile1}</p>
+          <p style="margin: 8px 0;"><strong>Guardian Name:</strong> ${request.parentName2}</p>
+          <p style="margin: 8px 0;"><strong>Guardian Mobile:</strong> ${request.parentMobile2}</p>
+        </div>
+      </div>
+      
+      <div style="border: 1px solid #ccc; padding: 20px; margin-bottom: 30px; background-color: #f9f9f9;">
+        <p style="margin: 10px 0;"><strong>Out Date & Time:</strong> ${new Date(request.outTime).toLocaleString()}</p>
+        <p style="margin: 10px 0;"><strong>In Date & Time:</strong> ${new Date(request.inTime).toLocaleString()}</p>
+        <p style="margin: 10px 0;"><strong>Travel Mode:</strong> ${request.travelMode}</p>
+        <p style="margin: 10px 0;"><strong>Reason for Leave:</strong> ${request.reason}</p>
+      </div>
+      
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 50px; margin-top: 60px;">
+        <div style="text-align: center; border-top: 1px solid #000; padding-top: 10px;">
+          <p style="margin: 15px 0 5px 0; font-weight: bold;">WARDEN SIGNATURE</p>
+          <p style="margin: 5px 0;">${request.approvedBy}</p>
+          <p style="margin: 5px 0;">Date: ${new Date(request.approvedAt).toLocaleDateString()}</p>
+        </div>
+        <div style="text-align: center; border-top: 1px solid #000; padding-top: 10px;">
+          <p style="margin: 15px 0 5px 0; font-weight: bold;">STUDENT/PARENT SIGNATURE</p>
+          <p style="margin: 5px 0;">&nbsp;</p>
+          <p style="margin: 5px 0;">Date: _______________</p>
+        </div>
+      </div>
+      
+      <div style="margin-top: 40px; text-align: center; font-size: 11px; color: #666; border-top: 1px solid #ddd; padding-top: 15px;">
+        <p style="margin: 0;">This is an official document generated on ${new Date().toLocaleDateString()} at ${new Date().toLocaleTimeString()}</p>
+        <p style="margin: 5px 0 0 0;">Please ensure all signatures are completed before submission</p>
+      </div>
+    `;
+    
+    printArea.style.display = "block";
+    window.print();
+    printArea.style.display = "none";
+  }
+
+  // Clear login forms when going back
+  function clearForms() {
+    document.getElementById("loginName").value = "";
+    document.getElementById("loginRoll").value = "";
+    document.getElementById("wardenName").value = "";
+    document.getElementById("wardenId").value = "";
+    document.getElementById("wardenPasskey").value = "";
+    
+    // Clear registration form
+    const regInputs = document.getElementById("studentRegistration").querySelectorAll("input");
+    regInputs.forEach(input => input.value = "");
+  }
+
+  // Initialize the application
+  window.onload = function() {
+    // Show role selection by default
+    hideAllSections();
+    document.getElementById("roleSelection").style.display = "block";
+  };
+</script>
+
+</body>
+</html>
